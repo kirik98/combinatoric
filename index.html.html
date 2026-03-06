@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Комбинаторика — интерактивный тренажёр</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap');
+
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --blue: #3a6bff;
+    --blue-light: #e8eeff;
+    --green: #22c55e;
+    --green-light: #dcfce7;
+    --orange: #f97316;
+    --orange-light: #fff0e6;
+    --purple: #a855f7;
+    --purple-light: #f5f0ff;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --text: #1e1e2e;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 4px 20px rgba(58,107,255,0.10);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 16px 60px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header h1 {
+    font-size: 2.2em;
+    font-weight: 900;
+    color: var(--blue);
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 1.05em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .section {
+    max-width: 780px;
+    margin: 0 auto 40px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .section-header {
+    padding: 20px 28px 16px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-num {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2em; font-weight: 900;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 1.25em; font-weight: 800; }
+  .section-desc { font-size: 0.9em; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .section-body { padding: 24px 28px; }
+
+  .s1 .section-num { background: var(--orange-light); color: var(--orange); }
+  .s1 .section-title { color: var(--orange); }
+  .s2 .section-num { background: var(--blue-light); color: var(--blue); }
+  .s2 .section-title { color: var(--blue); }
+  .s3 .section-num { background: var(--purple-light); color: var(--purple); }
+  .s3 .section-title { color: var(--purple); }
+  .s4 .section-num { background: var(--green-light); color: var(--green); }
+  .s4 .section-title { color: var(--green); }
+  .s5 .section-num { background: #fff3f3; color: var(--red); }
+  .s5 .section-title { color: var(--red); }
+
+  .sliders-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .slider-group {
+    flex: 1; min-width: 160px;
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .slider-group label {
+    font-size: 0.85em; font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .slider-val {
+    font-size: 2em; font-weight: 900;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+  input[type=range] {
+    width: 100%;
+    cursor: pointer;
+    margin-top: 4px;
+    height: 6px;
+    border-radius: 4px;
+    outline: none;
+    border: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .s1 input[type=range] { background: #ffd7b5; }
+  .s1 input[type=range]::-webkit-slider-thumb { background: var(--orange); }
+  .s1 .slider-val { color: var(--orange); }
+  .s2 input[type=range] { background: #c7d7ff; }
+  .s2 input[type=range]::-webkit-slider-thumb { background: var(--blue); }
+  .s2 .slider-val { color: var(--blue); }
+  .s3 input[type=range] { background: #e2c7ff; }
+  .s3 input[type=range]::-webkit-slider-thumb { background: var(--purple); }
+  .s3 .slider-val { color: var(--purple); }
+  .s4 input[type=range] { background: #b6f0cd; }
+  .s4 input[type=range]::-webkit-slider-thumb { background: var(--green); }
+  .s4 .slider-val { color: var(--green); }
+
+  .combo-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .combo-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .combo-cell {
+    width: 54px; height: 54px;
+    border-radius: 10px;
+    background: var(--orange-light);
+    border: 2px solid #fbbf7a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3em;
+    flex-direction: column;
+    transition: transform .2s;
+    cursor: default;
+  }
+  .combo-cell:hover { transform: scale(1.1); }
+
+  .circles-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .person-circle {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.95em;
+    color: white;
+    transition: transform .2s;
+    cursor: default;
+  }
+  .person-circle:hover { transform: scale(1.1); }
+
+  .factorial-chain {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .fchain-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3em; font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 10px;
+  }
+  .fchain-op {
+    font-size: 1.4em; font-weight: 900;
+    color: var(--muted);
+  }
+  .fchain-result {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5em; font-weight: 900;
+    padding: 8px 18px;
+    border-radius: 12px;
+    color: white;
+  }
+
+  .formula-display {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .formula-label {
+    font-size: 0.82em; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .5px;
+    color: var(--muted);
+    min-width: 160px;
+  }
+  .formula-expr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05em; font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+  .formula-answer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5em; font-weight: 900;
+    padding: 6px 16px;
+    border-radius: 10px;
+  }
+
+  .comparison {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .cmp-card {
+    flex: 1; min-width: 200px;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 2px solid;
+  }
+  .cmp-card .cmp-title {
+    font-size: 0.85em; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 8px;
+  }
+  .cmp-card .cmp-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95em; font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .cmp-card .cmp-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2em; font-weight: 900;
+  }
+  .cmp-with-order { background: #f5f0ff; border-color: var(--purple); }
+  .cmp-with-order .cmp-title { color: var(--purple); }
+  .cmp-with-order .cmp-val { color: var(--purple); }
+  .cmp-no-order { background: var(--green-light); border-color: var(--green); }
+  .cmp-no-order .cmp-title { color: var(--green); }
+  .cmp-no-order .cmp-val { color: var(--green); }
+
+  .divide-hint {
+    background: #fffbeb;
+    border: 2px solid #fbbf24;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.92em;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 16px;
+  }
+
+  .task-card {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    transition: border-color .3s, background .3s;
+  }
+  .task-card.correct { border-color: var(--green); background: var(--green-light); }
+  .task-card.wrong { border-color: var(--red); background: var(--red-light); }
+
+  .task-text {
+    font-size: 0.97em; line-height: 1.6;
+    margin-bottom: 14px; font-weight: 600;
+  }
+
+  .type-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .type-label {
+    font-size: 0.82em; font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .type-btn {
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85em; font-weight: 800;
+    cursor: pointer;
+    transition: all .2s;
+    color: var(--muted);
+  }
+  .type-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .type-btn.sel-ok { border-color: var(--green); background: var(--green-light); color: #166534; }
+  .type-btn.sel-no { border-color: var(--red); background: var(--red-light); color: #991b1b; }
+
+  .answer-row {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .answer-row input[type=number] {
+    width: 90px;
+    padding: 8px 12px;
+    border: 2px solid #90caf9;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1em; font-weight: 700;
+    color: var(--blue);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .answer-row input[type=number]:focus { border-color: var(--blue); }
+
+  .check-btn {
+    padding: 8px 20px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92em; font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .check-btn:hover { background: #2554e8; }
+  .check-btn:active { transform: scale(0.97); }
+
+  .task-feedback {
+    margin-top: 10px;
+    font-size: 0.92em; font-weight: 700;
+    display: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    line-height: 1.5;
+  }
+  .task-feedback.show { display: block; }
+  .task-feedback.ok { background: var(--green-light); color: #166534; }
+  .task-feedback.bad { background: var(--red-light); color: #991b1b; }
+  .task-feedback.hint-msg { background: #fffbeb; color: #92400e; }
+
+  .note {
+    font-size: 0.85em;
+    color: var(--muted);
+    font-weight: 600;
+    font-style: italic;
+    margin-top: 8px;
+  }
+
+  .next-btn {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 24px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95em; font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    animation: popIn .3s ease;
+  }
+  .next-btn:hover { background: #16a34a; }
+  .next-btn:active { transform: scale(0.97); }
+  @keyframes popIn {
+    from { opacity:0; transform: scale(0.85); }
+    to   { opacity:1; transform: scale(1); }
+  }
+
+  .task-counter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .counter-pill {
+    background: var(--red-light);
+    color: var(--red);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.85em; font-weight: 800;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .counter-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1em;
+  }
+  .progress-dots {
+    display: flex; gap: 5px; flex-wrap: wrap;
+  }
+  .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .3s;
+  }
+  .dot.done { background: var(--green); }
+
+  .task-card { transition: border-color .3s, background .3s, opacity .3s; }
+  .task-card.fade-out { opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .25s; }
+  .task-card.fade-in  { animation: fadeSlideIn .35s ease; }
+  @keyframes fadeSlideIn {
+    from { opacity:0; transform: translateY(10px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎲 Комбинаторика</h1>
+  <p>Интерактивный тренажёр · 6 класс</p>
+</div>
+
+<!-- БЛОК 1: ПРАВИЛО УМНОЖЕНИЯ -->
+<div class="section s1">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div>
+      <div class="section-title">Правило умножения</div>
+      <div class="section-desc">Два независимых выбора — перемножаем</div>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="sliders-row">
+      <div class="slider-group">
+        <label>👕 Рубашки</label>
+        <div class="slider-val" id="s1n">3</div>
+        <input type="range" id="sl1n" min="1" max="5" value="3">
+      </div>
+      <div class="slider-group">
+        <label>👖 Брюки</label>
+        <div class="slider-val" id="s1m">2</div>
+        <input type="range" id="sl1m" min="1" max="5" value="2">
+      </div>
+    </div>
+    <div class="combo-grid" id="grid1"></div>
+    <div class="formula-display">
+      <span class="formula-label">Вариантов одеться:</span>
+      <span class="formula-expr" id="f1expr">3 × 2</span>
+      <span class="formula-answer" style="background:var(--orange-light);color:var(--orange)" id="f1ans">= 6</span>
+    </div>
+    <p class="note">Двигай ползунки — сетка меняется. Каждая клетка = один наряд.</p>
+  </div>
+</div>
+
+<!-- БЛОК 2: ПЕРЕСТАНОВКИ -->
+<div class="section s2">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div>
+      <div class="section-title">Перестановки</div>
+      <div class="section-desc">Расставляем всех по местам — порядок важен</div>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="sliders-row">
+      <div class="slider-group">
+        <label>👤 Человек в очереди</label>
+        <div class="slider-val" id="s2n">3</div>
+        <input type="range" id="sl2n" min="2" max="6" value="3">
+      </div>
+    </div>
+    <div class="circles-row" id="circles2"></div>
+    <div class="factorial-chain" id="chain2"></div>
+    <div class="formula-display">
+      <span class="formula-label">Способов расставить:</span>
+      <span class="formula-expr" id="f2expr">3! = 3×2×1</span>
+      <span class="formula-answer" style="background:var(--blue-light);color:var(--blue)" id="f2ans">= 6</span>
+    </div>
+    <p class="note">На первое место — N вариантов, на второе — N−1, и так далее. Итог: N!</p>
+  </div>
+</div>
+
+<!-- БЛОК 3: ВЫБОР С ПОРЯДКОМ -->
+<div class="section s3">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div>
+      <div class="section-title">Выбор с порядком</div>
+      <div class="section-desc">Роли разные — «капитан» ≠ «помощник»</div>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="sliders-row">
+      <div class="slider-group">
+        <label>👥 Всего человек (N)</label>
+        <div class="slider-val" id="s3n">5</div>
+        <input type="range" id="sl3n" min="2" max="8" value="5">
+      </div>
+      <div class="slider-group">
+        <label>🎯 Выбираем (K)</label>
+        <div class="slider-val" id="s3k">2</div>
+        <input type="range" id="sl3k" min="1" max="5" value="2">
+      </div>
+    </div>
+    <div class="factorial-chain" id="chain3"></div>
+    <div class="formula-display">
+      <span class="formula-label">Способов (с порядком):</span>
+      <span class="formula-expr" id="f3expr">5 × 4</span>
+      <span class="formula-answer" style="background:var(--purple-light);color:var(--purple)" id="f3ans">= 20</span>
+    </div>
+    <p class="note">Берём K множителей, начиная с N, каждый раз уменьшая на 1.</p>
+  </div>
+</div>
+
+<!-- БЛОК 4: ВЫБОР БЕЗ ПОРЯДКА -->
+<div class="section s4">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div>
+      <div class="section-title">Выбор без порядка</div>
+      <div class="section-desc">Роли одинаковые — «Вася и Петя» = «Петя и Вася»</div>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="sliders-row">
+      <div class="slider-group">
+        <label>👥 Всего человек (N)</label>
+        <div class="slider-val" id="s4n">5</div>
+        <input type="range" id="sl4n" min="2" max="8" value="5">
+      </div>
+      <div class="slider-group">
+        <label>🎯 Выбираем (K)</label>
+        <div class="slider-val" id="s4k">2</div>
+        <input type="range" id="sl4k" min="1" max="5" value="2">
+      </div>
+    </div>
+    <div class="divide-hint" id="hint4"></div>
+    <div class="comparison">
+      <div class="cmp-card cmp-with-order">
+        <div class="cmp-title">⚠️ Если бы порядок важен</div>
+        <div class="cmp-formula" id="cmp3expr"></div>
+        <div class="cmp-val" id="cmp3val"></div>
+      </div>
+      <div class="cmp-card cmp-no-order">
+        <div class="cmp-title">✅ Порядок не важен</div>
+        <div class="cmp-formula" id="cmp4expr"></div>
+        <div class="cmp-val" id="cmp4val"></div>
+      </div>
+    </div>
+    <div class="formula-display">
+      <span class="formula-label">Способов (без порядка):</span>
+      <span class="formula-expr" id="f4expr"></span>
+      <span class="formula-answer" style="background:var(--green-light);color:var(--green)" id="f4ans"></span>
+    </div>
+    <p class="note">Одна и та же команда из K человек может быть записана K! способами — делим.</p>
+  </div>
+</div>
+
+<!-- БЛОК 5: ЗАДАЧИ -->
+<div class="section s5">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <div>
+      <div class="section-title">Задачи вперемешку</div>
+      <div class="section-desc">Сначала определи тип — потом считай</div>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="task-counter">
+      <div class="counter-pill">🏆 Решено: <span class="counter-num" id="solvedCount">0</span></div>
+      <div class="progress-dots" id="progressDots"></div>
+    </div>
+    <div id="taskContainer"></div>
+  </div>
+</div>
+
+
+<script>
+const names  = ['Вася','Петя','Маша','Коля','Оля','Женя'];
+const colors = ['#3a6bff','#f97316','#a855f7','#22c55e','#ef4444','#06b6d4'];
+const shirts = ['👕','👔','🥋','🎽','🧥'];
+const pants  = ['👖','🩲','🩳','🧣','🩱'];
+
+function factorial(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function perm(n,k){ let r=1; for(let i=n;i>n-k;i--) r*=i; return r; }
+function comb(n,k){ return perm(n,k)/factorial(k); }
+
+// Block 1
+function updateB1(){
+  const n=+document.getElementById('sl1n').value;
+  const m=+document.getElementById('sl1m').value;
+  document.getElementById('s1n').textContent=n;
+  document.getElementById('s1m').textContent=m;
+  const grid=document.getElementById('grid1');
+  grid.innerHTML='';
+  for(let i=0;i<n;i++){
+    const row=document.createElement('div'); row.className='combo-row';
+    for(let j=0;j<m;j++){
+      const cell=document.createElement('div'); cell.className='combo-cell';
+      cell.textContent=shirts[i]+pants[j];
+      row.appendChild(cell);
+    }
+    grid.appendChild(row);
+  }
+  document.getElementById('f1expr').textContent=`${n} × ${m}`;
+  document.getElementById('f1ans').textContent=`= ${n*m}`;
+}
+
+// Block 2
+function updateB2(){
+  const n=+document.getElementById('sl2n').value;
+  document.getElementById('s2n').textContent=n;
+  const cr=document.getElementById('circles2'); cr.innerHTML='';
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div'); c.className='person-circle';
+    c.style.background=colors[i]; c.textContent=names[i][0]; c.title=names[i];
+    cr.appendChild(c);
+  }
+  const chain=document.getElementById('chain2'); chain.innerHTML='';
+  for(let i=n;i>=1;i--){
+    const num=document.createElement('span'); num.className='fchain-num';
+    num.style.background='var(--blue-light)'; num.style.color='var(--blue)';
+    num.textContent=i; chain.appendChild(num);
+    if(i>1){ const op=document.createElement('span'); op.className='fchain-op'; op.textContent='×'; chain.appendChild(op); }
+  }
+  const eq=document.createElement('span'); eq.className='fchain-op'; eq.textContent='='; chain.appendChild(eq);
+  const res=document.createElement('span'); res.className='fchain-result'; res.style.background='var(--blue)'; res.textContent=factorial(n); chain.appendChild(res);
+  document.getElementById('f2expr').textContent=`${n}! = ${Array.from({length:n},(_,i)=>n-i).join('×')}`;
+  document.getElementById('f2ans').textContent=`= ${factorial(n)}`;
+}
+
+// Block 3
+function updateB3(){
+  let n=+document.getElementById('sl3n').value;
+  let k=+document.getElementById('sl3k').value;
+  if(k>n){k=n;document.getElementById('sl3k').value=k;}
+  document.getElementById('s3n').textContent=n;
+  document.getElementById('s3k').textContent=k;
+  const chain=document.getElementById('chain3'); chain.innerHTML='';
+  const factors=Array.from({length:k},(_,i)=>n-i);
+  factors.forEach((f,idx)=>{
+    const num=document.createElement('span'); num.className='fchain-num';
+    num.style.background='var(--purple-light)'; num.style.color='var(--purple)';
+    num.textContent=f; chain.appendChild(num);
+    if(idx<factors.length-1){ const op=document.createElement('span'); op.className='fchain-op'; op.textContent='×'; chain.appendChild(op); }
+  });
+  const eq=document.createElement('span'); eq.className='fchain-op'; eq.textContent='='; chain.appendChild(eq);
+  const res=document.createElement('span'); res.className='fchain-result'; res.style.background='var(--purple)'; res.textContent=perm(n,k); chain.appendChild(res);
+  document.getElementById('f3expr').textContent=factors.join(' × ');
+  document.getElementById('f3ans').textContent=`= ${perm(n,k)}`;
+}
+
+// Block 4
+function updateB4(){
+  let n=+document.getElementById('sl4n').value;
+  let k=+document.getElementById('sl4k').value;
+  if(k>n){k=n;document.getElementById('sl4k').value=k;}
+  document.getElementById('s4n').textContent=n;
+  document.getElementById('s4k').textContent=k;
+  const p=perm(n,k), fk=factorial(k), c=p/fk;
+  const factors=Array.from({length:k},(_,i)=>n-i);
+  document.getElementById('hint4').innerHTML=`Каждая группа из <strong>${k}</strong> чел. посчиталась <strong>${k}! = ${fk} раз</strong> — делим на ${fk}`;
+  document.getElementById('cmp3expr').textContent=`${factors.join(' × ')} = ${p}`;
+  document.getElementById('cmp3val').textContent=p;
+  document.getElementById('cmp4expr').textContent=`${p} ÷ ${fk}`;
+  document.getElementById('cmp4val').textContent=c;
+  document.getElementById('f4expr').textContent=`(${factors.join(' × ')}) ÷ ${fk}`;
+  document.getElementById('f4ans').textContent=`= ${c}`;
+}
+
+// ===== DYNAMIC TASK BANK =====
+
+const typeNames={
+  multiply:'Правило умножения',
+  perm:'Перестановка',
+  order:'Выбор с порядком',
+  noorder:'Выбор без порядка'
+};
+const typeExplain={
+  multiply:'Два независимых выбора — просто перемножаем.',
+  perm:'Расставляем ВСЕХ по местам: N!',
+  order:'Роли разные — берём K множителей начиная с N.',
+  noorder:'Роли одинаковые — считаем как с порядком, делим на K!'
+};
+const wrongMsg={
+  multiply:'Здесь мы выбираем людей из группы, а не соединяем независимые категории.',
+  perm:'Здесь мы выбираем не всех — только часть из группы.',
+  order:'Здесь роли у выбранных одинаковые — порядок не важен.',
+  noorder:'Здесь роли разные (например, капитан и помощник) — порядок важен!'
+};
+
+// Кнопки типов для каждой задачи (какие варианты показывать)
+const typeOptionsFor = {
+  multiply: ['multiply','order','noorder'],
+  perm:     ['multiply','perm','noorder'],
+  order:    ['perm','order','noorder'],
+  noorder:  ['multiply','order','noorder']
+};
+
+// Банк задач — шаблоны с параметрами
+const taskBank = [
+  // --- ПРАВИЛО УМНОЖЕНИЯ ---
+  { type:'multiply', gen:()=>{
+      const a=rnd(3,6), b=rnd(3,6);
+      return { text:`В кафе ${a} вида сока и ${b} вида пирожного. Сколько разных вариантов «сок + пирожное» можно заказать?`, ans:a*b };
+  }},
+  { type:'multiply', gen:()=>{
+      const a=rnd(2,5), b=rnd(3,6);
+      return { text:`В магазине ${a} вида футболок и ${b} вида шорт. Сколько разных комплектов (футболка + шорты) можно составить?`, ans:a*b };
+  }},
+  { type:'multiply', gen:()=>{
+      const a=rnd(3,5), b=rnd(2,4);
+      const items=['мороженого','пасты','суши','пиццы','роллов'];
+      const sauces=['соусов','топпингов','начинок','добавок'];
+      return { text:`В меню ${a} вида ${items[a-3]} и ${b} вида ${sauces[b-2]}. Сколько разных вариантов блюда можно заказать?`, ans:a*b };
+  }},
+  { type:'multiply', gen:()=>{
+      const boys=rnd(3,6), girls=rnd(2,5);
+      return { text:`Из ${boys} мальчиков и ${girls} девочек нужно выбрать одного мальчика и одну девочку для конкурса. Сколько вариантов пар?`, ans:boys*girls };
+  }},
+  { type:'multiply', gen:()=>{
+      const a=rnd(2,4), b=rnd(3,5), c=rnd(2,3);
+      return { text:`Турист выбирает маршрут: ${a} варианта транспорта, ${b} отелей и ${c} экскурсии. Сколько разных поездок можно спланировать?`, ans:a*b*c };
+  }},
+  { type:'multiply', gen:()=>{
+      const a=rnd(3,5), b=rnd(2,4);
+      return { text:`На вечеринке разыгрываются призы: ${a} вида торта и ${b} вида напитка. Сколько разных наборов «торт + напиток» можно получить?`, ans:a*b };
+  }},
+
+  // --- ПЕРЕСТАНОВКИ ---
+  { type:'perm', gen:()=>{
+      const n=rnd(4,6);
+      return { text:`${n} книг нужно расставить на полке. Сколькими способами это можно сделать?`, ans:factorial(n) };
+  }},
+  { type:'perm', gen:()=>{
+      const n=rnd(3,5);
+      return { text:`${n} ученика выходят отвечать к доске один за другим. Сколько разных порядков возможно?`, ans:factorial(n) };
+  }},
+  { type:'perm', gen:()=>{
+      const n=rnd(3,5);
+      const things=['спортсменов','участников конкурса','певцов','команд','докладчиков'];
+      return { text:`${n} ${things[n-3]} выступают на сцене. Сколькими способами можно составить порядок выступлений?`, ans:factorial(n) };
+  }},
+  { type:'perm', gen:()=>{
+      const n=rnd(4,6);
+      return { text:`В фотоальбоме ${n} страниц, каждая с разной фотографией. Сколькими способами можно переставить фотографии?`, ans:factorial(n) };
+  }},
+  { type:'perm', gen:()=>{
+      const n=rnd(3,5);
+      return { text:`${n} игрушки стоят в ряд на полке. Сколькими способами их можно расставить?`, ans:factorial(n) };
+  }},
+
+  // --- ВЫБОР С ПОРЯДКОМ ---
+  { type:'order', gen:()=>{
+      const n=rnd(5,8), k=2;
+      return { text:`Из ${n} учеников нужно выбрать капитана команды и его заместителя. Сколько способов?`, ans:perm(n,k) };
+  }},
+  { type:'order', gen:()=>{
+      const n=rnd(6,10), k=3;
+      return { text:`На соревновании ${n} участников. Сколькими способами можно распределить золото, серебро и бронзу?`, ans:perm(n,k) };
+  }},
+  { type:'order', gen:()=>{
+      const n=rnd(5,8), k=2;
+      return { text:`Из ${n} кандидатов выбирают президента клуба и его секретаря. Сколько вариантов?`, ans:perm(n,k) };
+  }},
+  { type:'order', gen:()=>{
+      const n=rnd(6,9), k=3;
+      return { text:`В классе ${n} человек. Сколькими способами можно выбрать дежурного, помощника дежурного и ответственного за доску?`, ans:perm(n,k) };
+  }},
+  { type:'order', gen:()=>{
+      const n=rnd(5,7), k=2;
+      return { text:`Из ${n} фотографий нужно выбрать первое и второе место на конкурсе (места разные). Сколько вариантов?`, ans:perm(n,k) };
+  }},
+
+  // --- ВЫБОР БЕЗ ПОРЯДКА ---
+  { type:'noorder', gen:()=>{
+      const n=rnd(5,8), k=rnd(2,3);
+      return { text:`Из ${n} фруктов нужно выбрать ${k} для фруктового салата. Сколько вариантов наборов?`, ans:comb(n,k) };
+  }},
+  { type:'noorder', gen:()=>{
+      const n=rnd(4,7);
+      return { text:`На вечеринке ${n} человек пожали руки друг другу (каждый с каждым). Сколько рукопожатий произошло?`, ans:comb(n,2) };
+  }},
+  { type:'noorder', gen:()=>{
+      const n=rnd(5,9), k=rnd(2,4);
+      return { text:`Из ${n} учеников нужно выбрать ${k} человек для участия в олимпиаде. Сколько вариантов команды?`, ans:comb(n,k) };
+  }},
+  { type:'noorder', gen:()=>{
+      const n=rnd(4,7), k=2;
+      return { text:`${n} городов планируется соединить прямыми дорогами (каждый с каждым). Сколько дорог понадобится?`, ans:comb(n,k) };
+  }},
+  { type:'noorder', gen:()=>{
+      const n=rnd(5,8), k=rnd(2,3);
+      return { text:`В библиотеке ${n} книг. Нужно выбрать ${k} из них для чтения на каникулах. Сколько вариантов выбора?`, ans:comb(n,k) };
+  }},
+  { type:'noorder', gen:()=>{
+      const n=rnd(6,9), k=rnd(2,4);
+      return { text:`Из ${n} игроков тренер выбирает ${k} для стартового состава (роли одинаковые). Сколько вариантов состава?`, ans:comb(n,k) };
+  }},
+];
+
+function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+let solvedCount = 0;
+let currentTaskIndex = null;
+let lastShownIndices = [];
+const DOTS_COUNT = 10;
+
+function updateDots(){
+  const dots = document.getElementById('progressDots');
+  dots.innerHTML = '';
+  for(let i=0;i<DOTS_COUNT;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i<solvedCount%DOTS_COUNT||( solvedCount>=DOTS_COUNT && solvedCount%DOTS_COUNT===0 && i<DOTS_COUNT )?( i<solvedCount%DOTS_COUNT||solvedCount%DOTS_COUNT===0 && solvedCount>0?( i<( solvedCount%DOTS_COUNT===0?DOTS_COUNT:solvedCount%DOTS_COUNT )?'':'' ):'' ):'');
+    dots.appendChild(d);
+  }
+  // simpler: fill dots up to solvedCount mod DOTS_COUNT, all filled when multiple of 10
+  dots.innerHTML='';
+  const filled = solvedCount===0 ? 0 : (solvedCount%DOTS_COUNT===0 ? DOTS_COUNT : solvedCount%DOTS_COUNT);
+  for(let i=0;i<DOTS_COUNT;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i<filled?' done':'');
+    dots.appendChild(d);
+  }
+}
+
+function pickNextTask(){
+  // Avoid repeating last 3 tasks
+  let idx;
+  let tries=0;
+  do {
+    idx = Math.floor(Math.random()*taskBank.length);
+    tries++;
+  } while(lastShownIndices.includes(idx) && tries<30);
+  lastShownIndices.push(idx);
+  if(lastShownIndices.length>3) lastShownIndices.shift();
+  currentTaskIndex = idx;
+  return taskBank[idx];
+}
+
+function renderTask(taskObj, taskDef){
+  const container = document.getElementById('taskContainer');
+  const { text, ans } = taskObj;
+  const { type } = taskDef;
+  const typeOptions = typeOptionsFor[type];
+
+  const card = document.createElement('div');
+  card.className = 'task-card fade-in';
+  card.id = 'currentTaskCard';
+
+  const taskText = document.createElement('div');
+  taskText.className = 'task-text';
+  taskText.textContent = text;
+
+  const typeSelect = document.createElement('div');
+  typeSelect.className = 'type-select';
+  const lbl = document.createElement('span');
+  lbl.className = 'type-label';
+  lbl.textContent = 'Тип:';
+  typeSelect.appendChild(lbl);
+
+  typeOptions.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'type-btn';
+    btn.dataset.type = t;
+    btn.textContent = typeNames[t];
+    btn.addEventListener('click', () => {
+      typeSelect.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('sel-ok','sel-no'));
+      btn.classList.add('sel-ok');
+      card._selectedType = t;
+    });
+    typeSelect.appendChild(btn);
+  });
+
+  const answerRow = document.createElement('div');
+  answerRow.className = 'answer-row';
+  const ansLabel = document.createElement('label');
+  ansLabel.style.cssText = 'font-weight:800;font-size:0.9em;';
+  ansLabel.textContent = 'Ответ:';
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.min = '0';
+  input.placeholder = '?';
+  input.id = 'currentTaskInput';
+  input.addEventListener('keydown', e => { if(e.key==='Enter') checkBtn.click(); });
+  const checkBtn = document.createElement('button');
+  checkBtn.className = 'check-btn';
+  checkBtn.textContent = 'Проверить';
+  checkBtn.addEventListener('click', () => checkCurrentTask(ans, type, card, input, fb, nextBtn));
+  answerRow.appendChild(ansLabel);
+  answerRow.appendChild(input);
+  answerRow.appendChild(checkBtn);
+
+  const fb = document.createElement('div');
+  fb.className = 'task-feedback';
+
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'next-btn';
+  nextBtn.textContent = '➡️ Следующая задача';
+  nextBtn.addEventListener('click', () => goNextTask());
+
+  card.appendChild(taskText);
+  card.appendChild(typeSelect);
+  card.appendChild(answerRow);
+  card.appendChild(fb);
+  card.appendChild(nextBtn);
+
+  container.innerHTML = '';
+  container.appendChild(card);
+  input.focus();
+}
+
+function checkCurrentTask(correct, correctType, card, input, fb, nextBtn){
+  const val = parseFloat(input.value);
+  if(input.value===''||isNaN(val)){
+    fb.textContent='⚠️ Введи число!';
+    fb.className='task-feedback show hint-msg';
+    return;
+  }
+
+  const chosen = card._selectedType;
+  if(chosen && chosen!==correctType){
+    card.querySelector(`.type-btn[data-type="${chosen}"]`)?.classList.add('sel-no');
+    fb.innerHTML=`❌ Тип задачи неверный. ${wrongMsg[chosen]}<br>✅ Правильный тип: <strong>${typeNames[correctType]}</strong> — ${typeExplain[correctType]}`;
+    fb.className='task-feedback show bad';
+    card.className='task-card wrong';
+    setTimeout(()=>{ card.className='task-card fade-in'; },2500);
+    return;
+  }
+
+  if(Math.abs(val-correct)<0.01){
+    fb.innerHTML=`✅ Правильно! ${typeExplain[correctType]}`;
+    fb.className='task-feedback show ok';
+    card.className='task-card correct';
+    solvedCount++;
+    document.getElementById('solvedCount').textContent = solvedCount;
+    updateDots();
+    nextBtn.style.display='inline-block';
+  } else {
+    fb.innerHTML=`❌ Не совсем. Правильный ответ: <strong>${correct}</strong>. ${typeExplain[correctType]}`;
+    fb.className='task-feedback show bad';
+    card.className='task-card wrong';
+    setTimeout(()=>{ card.className='task-card fade-in'; },2500);
+  }
+}
+
+function goNextTask(){
+  const card = document.getElementById('currentTaskCard');
+  if(card){
+    card.classList.add('fade-out');
+    setTimeout(()=>{
+      const def = pickNextTask();
+      const obj = def.gen();
+      renderTask(obj, def);
+    }, 280);
+  }
+}
+
+// Init
+updateDots();
+(()=>{
+  const def = pickNextTask();
+  const obj = def.gen();
+  renderTask(obj, def);
+})();
+
+document.getElementById('sl1n').addEventListener('input',updateB1);
+document.getElementById('sl1m').addEventListener('input',updateB1);
+document.getElementById('sl2n').addEventListener('input',updateB2);
+document.getElementById('sl3n').addEventListener('input',updateB3);
+document.getElementById('sl3k').addEventListener('input',updateB3);
+document.getElementById('sl4n').addEventListener('input',updateB4);
+document.getElementById('sl4k').addEventListener('input',updateB4);
+
+updateB1(); updateB2(); updateB3(); updateB4();
+</script>
+</body>
+</html>
